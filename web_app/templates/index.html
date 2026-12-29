@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brain Tumor MRI Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">MRI</div>
+        <div>
+          <h1>Brain Tumor MRI Detector</h1>
+          <p class="subtitle">Upload a brain MRI image to analyze it with Xception &amp; YOLOv11n</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="grid">
+      <!-- Left Column: Upload & Controls -->
+      <section class="card">
+        <h2 class="card-title">1. Upload MRI Image</h2>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload MRI image">
+          <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,image/*" hidden />
+          <div id="uploadPrompt" class="upload-prompt">
+            <div class="upload-icon">+</div>
+            <p class="upload-title">Drop your MRI image here or <span>browse</span></p>
+            <p class="upload-hint">Supports PNG, JPG, JPEG, WEBP, BMP (max 15 MB)</p>
+          </div>
+          <div id="previewContainer" class="preview-container hidden">
+            <img id="previewImage" alt="Uploaded MRI preview" />
+            <div class="preview-meta">
+              <span id="fileName"></span>
+              <button id="clearBtn" type="button" class="link-btn">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Selection -->
+        <div class="control-group">
+          <label class="control-label">2. Choose Model Mode</label>
+          <div class="mode-selector" role="radiogroup" aria-label="Model mode">
+            <button type="button" class="mode-btn active" data-mode="both">Both Models</button>
+            <button type="button" class="mode-btn" data-mode="xception">Xception</button>
+            <button type="button" class="mode-btn" data-mode="yolo">YOLOv11n</button>
+          </div>
+        </div>
+
+        <!-- YOLO Confidence Threshold -->
+        <div id="confGroup" class="control-group">
+          <div class="slider-header">
+            <label for="confSlider" class="control-label">YOLO Confidence Threshold</label>
+            <span id="confValue" class="slider-value">0.25</span>
+          </div>
+          <input id="confSlider" type="range" min="0.05" max="0.95" step="0.05" value="0.25" />
+        </div>
+
+        <!-- Action Button -->
+        <button id="analyzeBtn" type="button" class="primary-btn" disabled>
+          <span id="analyzeText">Analyze MRI</span>
+          <span id="analyzeSpinner" class="spinner hidden" aria-hidden="true"></span>
+        </button>
+
+        <div id="errorBox" class="error-box hidden" role="alert"></div>
+      </section>
+
+      <!-- Right Column: Results -->
+      <section class="card results-card">
+        <h2 class="card-title">3. Detection Results</h2>
+
+        <div id="emptyState" class="empty-state">
+          <p>Upload an MRI scan and click <strong>Analyze MRI</strong> to see the prediction here.</p>
+        </div>
+
+        <div id="resultsContent" class="results-content hidden">
+          <!-- Overall Summary -->
+          <div id="overallBanner" class="overall-banner"></div>
+
+          <!-- Xception Result Block -->
+          <div id="xceptionBlock" class="result-block hidden">
+            <div class="result-header">
+              <div>
+                <h3>Xception Classifier</h3>
+                <p class="model-meta">4-class classification (Glioma, Meningioma, No Tumor, Pituitary)</p>
+              </div>
+              <span id="xceptionBadge" class="status-badge"></span>
+            </div>
+            <div class="prediction-line">
+              <span id="xceptionLabel" class="prediction-label"></span>
+              <span id="xceptionConf" class="prediction-conf"></span>
+            </div>
+            <div id="probBars" class="prob-bars"></div>
+          </div>
+
+          <!-- YOLO Result Block -->
+          <div id="yoloBlock" class="result-block hidden">
+            <div class="result-header">
+              <div>
+                <h3>YOLOv11n Detector</h3>
+                <p class="model-meta">Single-class bounding-box detection (tumor)</p>
+              </div>
+              <span id="yoloBadge" class="status-badge"></span>
+            </div>
+            <div class="yolo-summary">
+              <span id="yoloSummaryText"></span>
+            </div>
+            <div class="image-frame">
+              <img id="yoloImage" alt="YOLOv11n detection output" />
+            </div>
+            <div id="boxList" class="box-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Disclaimer -->
+    <footer class="footer">
+      <p>
+        <strong>Note:</strong> This project is for educational and research purposes only.
+        It is not a certified medical diagnostic tool and should not replace advice from a qualified doctor.
+      </p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
